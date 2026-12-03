@@ -91,24 +91,34 @@ const comprobarPassword = async (req,res) =>{
         console.log(error)
     }
 }
-const crearNuevoPassword = async (req,res)=>{
+const crearNuevoPassword = async (req, res) => {
     try {
-        const {password,confirmPassword} = req.body
-        const {token} = req.params
-        //Validar
-        if (Object.values(req.body).includes("")) return res.status(400).json({msg:"Lo sentimos, debes llenar todos los campos"})
-        
-        if(password !== confirmPassword) return res.status(404).json({
-            msg:"Lo sentimos, las contraseñas no coincidan"
-        })
-        const veterinarioBDD = Veterinario.findOne({token})
-        if(veterinarioBDD?.token !== token) return res.status(404).json({msg:"Lo sentimos, no se puede validar la cuenta"}) 
-        veterinarioBDD.token=null
-        veterinarioBDD.password = await veterinarioBDD.encryptPassword(password)
+        const { password, confirmPassword } = req.body;
+        const { token } = req.params;
+
+        if (!password || !confirmPassword) {
+            return res.status(400).json({ msg: "Lo sentimos, debes llenar todos los campos" });
+        }
+
+        if (password !== confirmPassword) {
+            return res.status(400).json({ msg: "Lo sentimos, las contraseñas no coinciden" });
+        }
+
+        const veterinarioBDD = await Veterinario.findOne({ token });
+        if (!veterinarioBDD) {
+            return res.status(404).json({ msg: "Lo sentimos, no se puede validar la cuenta" });
+        }
+
+        veterinarioBDD.token = null;
+        veterinarioBDD.password = await veterinarioBDD.encryptPassword(password);
+        await veterinarioBDD.save();
+
+        res.status(200).json({ msg: "Ya puedes iniciar sesión con tu nuevo password" });
     } catch (error) {
-        console.log(error)
+        console.log(error);
+        res.status(500).json({ msg: "Error en el servidor" });
     }
-}
+};
 
 // Exportación nombrada
 export {

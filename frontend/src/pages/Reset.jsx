@@ -2,15 +2,26 @@
 import logoDog from '../assets/dog-hand.webp'
 import { useState } from 'react'
 
+import { useFetch } from '../hooks/useFetch';
+import { useParams } from 'react-router';
+import { ToastContainer } from 'react-toastify';
+import { useEffect } from 'react';
 
 const Reset = () => {
     const [tokenback, setTokenBack] = useState(false);
-
-    
+    const {token} = useParams()
+    const {fetchDataBackend,loading} = useFetch()
+    useEffect(()=>{
+        const verifytoken = async() =>{
+            const url =`${import.meta.env.VITE_BACKEND_URL}/recuperarpassword${token}`
+            await fetchDataBackend(url)
+        }
+    },[])
     return (
         <div className="flex flex-col items-center justify-center h-screen">
 
-            
+            <ToastContainer/>
+
             <h1 className="text-3xl font-semibold mb-2 text-center text-gray-500">
                 Bienvenido nuevamente
             </h1>
